@@ -1,0 +1,1324 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ZecVault — Save with purpose. Spend with privacy.</title>
+  <meta name="description" content="ZecVault is a non-custodial Zcash wallet built around savings goals. Set a target, give it a name, and deposit toward it — your keys never leave your device.">
+  <meta property="og:title" content="ZecVault — Save with purpose. Spend with privacy.">
+  <meta property="og:description" content="Privacy-first Zcash savings wallet. Named vaults, shielded by default, non-custodial. Linux · macOS · Windows · Web.">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://getzecvault.com">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <style>
+    /* ═══════════════════════════════════════
+       DESIGN TOKENS
+    ═══════════════════════════════════════ */
+    :root {
+      --bg:          #07070E;
+      --surface:     #0D0D1A;
+      --surface-2:   #131325;
+      --surface-3:   #1A1A32;
+      --border:      rgba(255,255,255,0.07);
+      --border-mid:  rgba(255,255,255,0.11);
+
+      --zec:         #F4B728;
+      --zec-dim:     #C48E10;
+      --zec-10:      rgba(244,183,40,0.10);
+      --zec-18:      rgba(244,183,40,0.18);
+      --zec-30:      rgba(244,183,40,0.30);
+
+      --purple:      #7C3AED;
+      --purple-mid:  #9D6AF5;
+      --purple-lite: #BFA5FB;
+      --purple-10:   rgba(124,58,237,0.10);
+      --purple-18:   rgba(124,58,237,0.18);
+
+      --green:       #22C55E;
+      --green-10:    rgba(34,197,94,0.10);
+      --green-18:    rgba(34,197,94,0.18);
+
+      --red:         #EF4444;
+      --red-10:      rgba(239,68,68,0.10);
+
+      --text:        #EDEDF8;
+      --text-2:      #9898B8;
+      --text-3:      #5A5A7A;
+
+      --mono:        'JetBrains Mono', 'SF Mono', 'Fira Code', monospace;
+      --sans:        'Inter', system-ui, -apple-system, sans-serif;
+
+      --r-sm:  6px;
+      --r:     10px;
+      --r-lg:  16px;
+      --r-xl:  22px;
+      --r-2xl: 28px;
+
+      --glow-zec:    0 0 60px rgba(244,183,40,0.10);
+      --glow-card:   0 2px 4px rgba(0,0,0,0.6), 0 12px 32px rgba(0,0,0,0.4);
+    }
+
+    /* ═══════════════════════════════════════
+       RESET
+    ═══════════════════════════════════════ */
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html  { scroll-behavior: smooth; font-size: 16px; }
+    body  { font-family: var(--sans); background: var(--bg); color: var(--text);
+            line-height: 1.6; -webkit-font-smoothing: antialiased; overflow-x: hidden; }
+    img, svg { display: block; max-width: 100%; }
+    a    { color: inherit; text-decoration: none; }
+    button { cursor: pointer; font-family: inherit; border: none; background: none; }
+    ul   { list-style: none; }
+
+    /* ═══════════════════════════════════════
+       LAYOUT UTILITIES
+    ═══════════════════════════════════════ */
+    .wrap   { max-width: 1160px; margin: 0 auto; padding: 0 28px; }
+    .sec    { padding: 100px 0; }
+
+    /* ═══════════════════════════════════════
+       TYPOGRAPHY
+    ═══════════════════════════════════════ */
+    .label {
+      font-size: 11.5px; font-weight: 600; letter-spacing: 0.12em;
+      text-transform: uppercase; color: var(--zec);
+    }
+    .h1 {
+      font-size: clamp(46px, 7vw, 84px); font-weight: 900;
+      line-height: 1.02; letter-spacing: -0.035em;
+    }
+    .h2 {
+      font-size: clamp(28px, 4vw, 46px); font-weight: 800;
+      line-height: 1.1; letter-spacing: -0.025em;
+    }
+    .h3 { font-size: 17px; font-weight: 700; letter-spacing: -0.01em; }
+    .lead { font-size: clamp(16px, 2vw, 19px); color: var(--text-2); line-height: 1.65; }
+    .mono { font-family: var(--mono); }
+
+    .gradient-text {
+      background: linear-gradient(120deg, #FFD060 0%, var(--zec) 40%, #E8A010 100%);
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+    .purple-text { color: var(--purple-lite); }
+
+    /* ═══════════════════════════════════════
+       BUTTONS
+    ═══════════════════════════════════════ */
+    .btn {
+      display: inline-flex; align-items: center; gap: 8px;
+      padding: 12px 22px; border-radius: var(--r-lg);
+      font-size: 14.5px; font-weight: 600;
+      transition: transform 0.18s ease, box-shadow 0.18s ease, background 0.18s ease, border-color 0.18s ease;
+      white-space: nowrap;
+    }
+    .btn-primary {
+      background: var(--zec); color: #000;
+    }
+    .btn-primary:hover {
+      background: #FFD060; transform: translateY(-2px);
+      box-shadow: 0 10px 28px rgba(244,183,40,0.35);
+    }
+    .btn-ghost {
+      background: transparent; color: var(--text-2);
+      border: 1px solid var(--border);
+    }
+    .btn-ghost:hover {
+      color: var(--text); border-color: var(--border-mid);
+      transform: translateY(-1px);
+    }
+    .btn-sm { padding: 9px 16px; font-size: 13px; border-radius: var(--r); }
+
+    /* ═══════════════════════════════════════
+       BADGE
+    ═══════════════════════════════════════ */
+    .badge {
+      display: inline-flex; align-items: center; gap: 8px;
+      padding: 5px 14px; border-radius: 100px;
+      background: var(--zec-10); border: 1px solid var(--zec-18);
+      font-size: 12.5px; font-weight: 500; color: var(--zec);
+    }
+    .badge-dot {
+      width: 6px; height: 6px; border-radius: 50%; background: var(--zec);
+      animation: blink 2.4s ease-in-out infinite;
+    }
+    @keyframes blink { 0%,100%{opacity:1;transform:scale(1)} 50%{opacity:.4;transform:scale(.75)} }
+
+    /* ═══════════════════════════════════════
+       NAV
+    ═══════════════════════════════════════ */
+    #nav {
+      position: fixed; top: 0; left: 0; right: 0; z-index: 200;
+      padding: 18px 0;
+      border-bottom: 1px solid transparent;
+      transition: background .3s, backdrop-filter .3s, border-color .3s, padding .3s;
+    }
+    #nav.solid {
+      background: rgba(7,7,14,0.88); backdrop-filter: blur(24px);
+      -webkit-backdrop-filter: blur(24px);
+      border-bottom-color: var(--border); padding: 14px 0;
+    }
+    .nav-row {
+      display: flex; align-items: center; justify-content: space-between; gap: 24px;
+    }
+    .nav-logo {
+      display: flex; align-items: center; gap: 10px;
+      font-size: 17px; font-weight: 800; letter-spacing: -0.02em;
+      flex-shrink: 0;
+    }
+    .nav-logo-mark {
+      width: 32px; height: 32px;
+      display: flex; align-items: center; justify-content: center;
+      flex-shrink: 0;
+    }
+    .nav-links {
+      display: flex; align-items: center; gap: 2px;
+    }
+    .nav-links a {
+      font-size: 13.5px; font-weight: 500; color: var(--text-2);
+      padding: 7px 14px; border-radius: var(--r);
+      transition: color .15s;
+    }
+    .nav-links a:hover { color: var(--text); }
+    .nav-right { display: flex; align-items: center; gap: 10px; flex-shrink: 0; }
+    .nav-version {
+      font-size: 11.5px; color: var(--text-3); padding: 3px 8px;
+      border: 1px solid var(--border); border-radius: 100px;
+      font-family: var(--mono);
+    }
+
+    /* ═══════════════════════════════════════
+       HERO
+    ═══════════════════════════════════════ */
+    #hero {
+      padding: 190px 0 100px;
+      position: relative; overflow: hidden;
+    }
+    .hero-glow {
+      position: absolute; inset: 0; pointer-events: none;
+      background:
+        radial-gradient(ellipse 70% 55% at 50% -5%, rgba(244,183,40,0.09) 0%, transparent 65%),
+        radial-gradient(ellipse 45% 40% at 85% 65%, rgba(124,58,237,0.07) 0%, transparent 60%),
+        radial-gradient(ellipse 30% 30% at 10% 70%, rgba(34,197,94,0.04) 0%, transparent 60%);
+    }
+    .hero-grid-bg {
+      position: absolute; inset: 0; pointer-events: none;
+      background-image:
+        linear-gradient(rgba(255,255,255,0.025) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255,255,255,0.025) 1px, transparent 1px);
+      background-size: 52px 52px;
+      mask-image: radial-gradient(ellipse 80% 60% at 50% 0%, black 10%, transparent 75%);
+    }
+    .hero-inner {
+      position: relative;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 64px; align-items: center;
+    }
+    .hero-text { max-width: 580px; }
+    .hero-badge { margin-bottom: 28px; }
+    .hero-title { margin-bottom: 22px; }
+    .hero-sub { max-width: 480px; margin-bottom: 38px; }
+    .hero-actions { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; margin-bottom: 44px; }
+    .hero-platforms {
+      display: flex; align-items: center; gap: 18px; flex-wrap: wrap;
+    }
+    .plat-pill {
+      display: flex; align-items: center; gap: 6px;
+      font-size: 12px; color: var(--text-3); font-weight: 500;
+    }
+    .plat-pill svg { opacity: 0.45; }
+
+    /* ── VAULT CARD MOCKUP ── */
+    .vault-mockup {
+      position: relative;
+    }
+    .vault-mockup::before {
+      content: '';
+      position: absolute;
+      inset: -1px;
+      border-radius: calc(var(--r-2xl) + 1px);
+      background: linear-gradient(135deg, rgba(244,183,40,0.25) 0%, transparent 50%, rgba(124,58,237,0.15) 100%);
+      z-index: 0;
+    }
+    .vault-card {
+      position: relative; z-index: 1;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--r-2xl);
+      padding: 28px;
+      box-shadow: var(--glow-card), var(--glow-zec);
+    }
+    .vault-card::after {
+      content: '';
+      position: absolute; top: 0; left: 24px; right: 24px; height: 1px;
+      background: linear-gradient(90deg, transparent, rgba(244,183,40,0.5), transparent);
+    }
+    .vc-head {
+      display: flex; align-items: center; justify-content: space-between;
+      margin-bottom: 22px;
+    }
+    .vc-info { display: flex; align-items: center; gap: 12px; }
+    .vc-emoji {
+      width: 42px; height: 42px; border-radius: 11px;
+      background: var(--zec-10); border: 1px solid var(--zec-18);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 20px;
+    }
+    .vc-name  { font-size: 15px; font-weight: 700; }
+    .vc-cat   { font-size: 12px; color: var(--text-3); margin-top: 2px; }
+    .vc-badge-active {
+      display: flex; align-items: center; gap: 5px;
+      font-size: 11.5px; font-weight: 600; color: var(--green);
+      background: var(--green-10); padding: 4px 10px;
+      border-radius: 100px;
+    }
+    .vc-amounts {
+      display: flex; justify-content: space-between;
+      font-size: 12px; color: var(--text-3); margin-bottom: 6px;
+    }
+    .vc-zec {
+      font-size: 26px; font-weight: 800; letter-spacing: -0.02em;
+      margin-bottom: 10px;
+    }
+    .vc-zec span { font-size: 14px; font-weight: 400; color: var(--text-3); }
+    .vc-bar {
+      height: 6px; background: var(--surface-3); border-radius: 100px;
+      overflow: hidden; margin-bottom: 18px;
+    }
+    .vc-bar-fill {
+      height: 100%; border-radius: 100px;
+      background: linear-gradient(90deg, var(--zec-dim), var(--zec), #FFD060);
+      width: 0; transition: width 1.6s cubic-bezier(.34,1.56,.64,1);
+    }
+    .vc-foot {
+      display: flex; align-items: center; justify-content: space-between;
+      padding-top: 14px; border-top: 1px solid var(--border);
+      margin-bottom: 14px;
+    }
+    .vc-streak {
+      display: flex; align-items: center; gap: 5px;
+      font-size: 12.5px; font-weight: 600; color: var(--zec);
+    }
+    .vc-deadline { font-size: 11.5px; color: var(--text-3); }
+    .vc-memo {
+      padding: 10px 14px; background: var(--surface-2);
+      border-radius: var(--r); font-family: var(--mono);
+      font-size: 11px; color: var(--text-3); line-height: 1.5;
+    }
+    .vc-memo .hl { color: var(--purple-lite); }
+    .vc-memo .dim { opacity: 0.5; }
+
+    /* Second floating card */
+    .vault-secondary {
+      margin-top: 12px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: var(--r-xl);
+      padding: 16px 20px;
+      display: flex; align-items: center; gap: 12px;
+    }
+    .vs-icon {
+      width: 36px; height: 36px; border-radius: 9px;
+      background: var(--purple-10); border: 1px solid var(--purple-18);
+      display: flex; align-items: center; justify-content: center; font-size: 17px;
+      flex-shrink: 0;
+    }
+    .vs-info { flex: 1; }
+    .vs-name  { font-size: 13px; font-weight: 600; margin-bottom: 4px; }
+    .vs-prog  { height: 4px; background: var(--surface-3); border-radius: 100px; overflow: hidden; }
+    .vs-prog-fill {
+      height: 100%; border-radius: 100px;
+      background: var(--purple-mid); width: 0;
+      transition: width 1.8s 0.3s cubic-bezier(.34,1.56,.64,1);
+    }
+    .vs-pct   { font-size: 11.5px; color: var(--text-3); margin-top: 4px; }
+
+    /* ═══════════════════════════════════════
+       TRUST STRIP
+    ═══════════════════════════════════════ */
+    .trust-strip {
+      border-top: 1px solid var(--border);
+      border-bottom: 1px solid var(--border);
+      padding: 20px 0;
+    }
+    .trust-row {
+      display: flex; align-items: center; justify-content: center;
+      gap: 36px; flex-wrap: wrap;
+    }
+    .trust-item {
+      display: flex; align-items: center; gap: 7px;
+      font-size: 12.5px; font-weight: 500; color: var(--text-3);
+    }
+    .trust-item svg { color: var(--green); flex-shrink: 0; }
+
+    /* ═══════════════════════════════════════
+       SECTION HEADER
+    ═══════════════════════════════════════ */
+    .sec-hd {
+      text-align: center; margin-bottom: 56px;
+    }
+    .sec-hd .label { margin-bottom: 12px; display: block; }
+    .sec-hd .h2   { margin-bottom: 14px; }
+    .sec-hd .lead { max-width: 520px; margin: 0 auto; }
+
+    /* ═══════════════════════════════════════
+       FEATURES
+    ═══════════════════════════════════════ */
+    .feat-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      grid-template-rows: auto auto;
+      gap: 14px;
+    }
+    .feat-card {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: var(--r-xl); padding: 28px;
+      transition: border-color .22s, transform .22s, box-shadow .22s;
+    }
+    .feat-card:hover {
+      border-color: var(--border-mid); transform: translateY(-3px);
+      box-shadow: var(--glow-card);
+    }
+    .feat-card.span2 { grid-column: span 2; }
+    .feat-card.hero-feat {
+      background: linear-gradient(140deg, var(--surface) 0%, rgba(244,183,40,0.04) 100%);
+      border-color: var(--zec-10);
+    }
+    .feat-icon {
+      width: 44px; height: 44px; border-radius: 11px;
+      display: flex; align-items: center; justify-content: center;
+      margin-bottom: 18px;
+    }
+    .fi-zec    { background: var(--zec-10);    color: var(--zec); }
+    .fi-purple { background: var(--purple-10); color: var(--purple-lite); }
+    .fi-green  { background: var(--green-10);  color: var(--green); }
+    .feat-title { font-size: 16px; font-weight: 700; margin-bottom: 8px; letter-spacing: -.01em; }
+    .feat-desc  { font-size: 13.5px; color: var(--text-2); line-height: 1.65; }
+    .feat-tag {
+      display: inline-flex; align-items: center; gap: 4px;
+      margin-top: 14px; padding: 3px 9px; border-radius: 100px;
+      font-size: 11px; font-family: var(--mono);
+      background: var(--surface-2); color: var(--text-3);
+    }
+
+    /* ═══════════════════════════════════════
+       HOW IT WORKS
+    ═══════════════════════════════════════ */
+    #how {
+      background: var(--surface);
+      border-top: 1px solid var(--border);
+      border-bottom: 1px solid var(--border);
+    }
+    .steps {
+      display: grid; grid-template-columns: repeat(3, 1fr); gap: 36px;
+      position: relative;
+    }
+    .steps::before {
+      content: '';
+      position: absolute;
+      top: 27px;
+      left: calc(16.66% + 12px);
+      right: calc(16.66% + 12px);
+      height: 1px;
+      background: linear-gradient(90deg, var(--zec-18), var(--zec-10), var(--zec-18));
+    }
+    .step { text-align: center; }
+    .step-num {
+      width: 54px; height: 54px; border-radius: 50%;
+      background: var(--surface-2); border: 2px solid var(--zec-18);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 20px; font-weight: 900; color: var(--zec);
+      margin: 0 auto 22px; position: relative; z-index: 1;
+    }
+    .step-title { font-size: 17px; font-weight: 700; margin-bottom: 10px; }
+    .step-body  { font-size: 13.5px; color: var(--text-2); line-height: 1.65; }
+    .step-pill  {
+      display: inline-flex; align-items: center; gap: 5px;
+      margin-top: 14px; padding: 5px 12px; border-radius: 100px;
+      background: var(--surface-3); font-size: 11.5px; color: var(--text-3);
+    }
+    .step-pill.ok  { background: var(--green-10); color: var(--green); }
+    .step-pill.warn{ background: var(--zec-10);   color: var(--zec); }
+
+    /* ═══════════════════════════════════════
+       PRIVACY
+    ═══════════════════════════════════════ */
+    .priv-split {
+      display: grid; grid-template-columns: 1fr 1fr; gap: 16px;
+    }
+    .priv-col {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: var(--r-xl); padding: 36px;
+    }
+    .priv-col.shield {
+      background: linear-gradient(150deg, var(--surface) 0%, rgba(124,58,237,0.05) 100%);
+      border-color: var(--purple-10);
+    }
+    .priv-col-icon {
+      width: 50px; height: 50px; border-radius: var(--r-lg);
+      display: flex; align-items: center; justify-content: center;
+      margin-bottom: 20px;
+    }
+    .priv-col-icon.p { background: var(--purple-10); color: var(--purple-lite); }
+    .priv-col-icon.g { background: var(--surface-2); color: var(--text-3); }
+    .priv-col h3    { font-size: 21px; font-weight: 800; margin-bottom: 8px; letter-spacing: -.02em; }
+    .priv-col .sub  {
+      font-size: 13.5px; color: var(--text-2); line-height: 1.65; margin-bottom: 24px;
+    }
+    .priv-col code  {
+      font-family: var(--mono); font-size: 11.5px;
+      background: var(--surface-2); padding: 2px 6px;
+      border-radius: 4px; color: var(--purple-lite);
+    }
+    .priv-list { display: flex; flex-direction: column; gap: 10px; }
+    .priv-list li {
+      display: flex; align-items: flex-start; gap: 9px;
+      font-size: 13.5px; color: var(--text-2);
+    }
+    .priv-list li svg { flex-shrink: 0; margin-top: 2px; }
+
+    /* ═══════════════════════════════════════
+       SECURITY
+    ═══════════════════════════════════════ */
+    #security { background: var(--surface); border-top: 1px solid var(--border); border-bottom: 1px solid var(--border); }
+    .sec-grid {
+      display: grid; grid-template-columns: repeat(2, 1fr); gap: 14px;
+    }
+    .sec-card {
+      background: var(--bg); border: 1px solid var(--border);
+      border-radius: var(--r-xl); padding: 28px;
+      transition: border-color .2s, transform .2s;
+    }
+    .sec-card:hover { border-color: var(--green-10); transform: translateY(-2px); }
+    .sec-card-head {
+      display: flex; align-items: center; gap: 12px; margin-bottom: 12px;
+    }
+    .sec-icon {
+      width: 40px; height: 40px; border-radius: var(--r);
+      background: var(--green-10); color: var(--green);
+      display: flex; align-items: center; justify-content: center; flex-shrink: 0;
+    }
+    .sec-card h3 { font-size: 15.5px; font-weight: 700; }
+    .sec-card p  { font-size: 13.5px; color: var(--text-2); line-height: 1.65; }
+    .sec-card code {
+      font-family: var(--mono); font-size: 11px;
+      background: var(--surface-2); padding: 2px 6px;
+      border-radius: 4px; color: var(--green);
+    }
+
+    /* ═══════════════════════════════════════
+       ZIPs STRIP
+    ═══════════════════════════════════════ */
+    .zip-strip {
+      background: var(--surface-2); border: 1px solid var(--border);
+      border-radius: var(--r-xl); padding: 24px 32px;
+      display: flex; align-items: center; gap: 16px;
+      margin-top: 40px; flex-wrap: wrap;
+    }
+    .zip-strip-label {
+      font-size: 12px; font-weight: 600; color: var(--text-3);
+      text-transform: uppercase; letter-spacing: .08em;
+      flex-shrink: 0;
+    }
+    .zip-chips { display: flex; flex-wrap: wrap; gap: 8px; }
+    .zip-chip {
+      padding: 4px 10px; border-radius: 100px;
+      border: 1px solid var(--border-mid);
+      font-size: 11.5px; font-family: var(--mono);
+      color: var(--text-2); background: var(--surface);
+    }
+    .zip-chip:hover { border-color: var(--zec-18); color: var(--zec); }
+
+    /* ═══════════════════════════════════════
+       DOWNLOAD
+    ═══════════════════════════════════════ */
+    #download { border-top: 1px solid var(--border); }
+    .dl-grid {
+      display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px;
+      margin-top: 48px;
+    }
+    .dl-card {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: var(--r-xl); padding: 24px;
+      text-align: center;
+      transition: border-color .2s, transform .2s, box-shadow .2s;
+    }
+    .dl-card:hover {
+      border-color: var(--zec-18); transform: translateY(-3px); box-shadow: var(--glow-card);
+    }
+    .dl-card-icon {
+      width: 56px; height: 56px; margin: 0 auto 16px;
+      display: flex; align-items: center; justify-content: center;
+    }
+    .dl-card h3   { font-size: 16px; font-weight: 700; margin-bottom: 4px; }
+    .dl-formats   { font-size: 11.5px; color: var(--text-3); margin-bottom: 20px; font-family: var(--mono); }
+    .dl-card .btn { width: 100%; justify-content: center; font-size: 13.5px; }
+    .dl-primary .btn-primary { display: flex; }
+
+    /* ═══════════════════════════════════════
+       CTA
+    ═══════════════════════════════════════ */
+    #cta { position: relative; overflow: hidden; text-align: center; }
+    .cta-glow {
+      position: absolute; inset: 0; pointer-events: none;
+      background: radial-gradient(ellipse 70% 90% at 50% 50%, rgba(244,183,40,0.07) 0%, transparent 70%);
+    }
+    .cta-inner { position: relative; max-width: 640px; margin: 0 auto; }
+    .cta-title { margin-bottom: 18px; }
+    .cta-body  { margin-bottom: 36px; }
+    .cta-btns  { display: flex; align-items: center; justify-content: center; gap: 12px; flex-wrap: wrap; }
+
+    /* ═══════════════════════════════════════
+       FOOTER
+    ═══════════════════════════════════════ */
+    footer {
+      padding: 44px 0;
+      border-top: 1px solid var(--border);
+    }
+    .foot-row {
+      display: flex; align-items: center; justify-content: space-between;
+      flex-wrap: wrap; gap: 20px;
+    }
+    .foot-logo {
+      display: flex; align-items: center; gap: 10px;
+      font-size: 15px; font-weight: 800;
+    }
+    .foot-links {
+      display: flex; align-items: center; gap: 22px; flex-wrap: wrap;
+    }
+    .foot-links a {
+      font-size: 13px; color: var(--text-3);
+      transition: color .15s;
+    }
+    .foot-links a:hover { color: var(--text-2); }
+    .foot-meta { font-size: 12px; color: var(--text-3); }
+
+    /* ═══════════════════════════════════════
+       SCROLL ANIMATIONS
+    ═══════════════════════════════════════ */
+    .reveal {
+      opacity: 0; transform: translateY(22px);
+      transition: opacity .55s ease, transform .55s ease;
+    }
+    .reveal.in { opacity: 1; transform: translateY(0); }
+    .reveal:nth-child(1) { transition-delay:   0ms }
+    .reveal:nth-child(2) { transition-delay:  70ms }
+    .reveal:nth-child(3) { transition-delay: 140ms }
+    .reveal:nth-child(4) { transition-delay: 210ms }
+    .reveal:nth-child(5) { transition-delay: 280ms }
+    .reveal:nth-child(6) { transition-delay: 350ms }
+
+    /* ═══════════════════════════════════════
+       RESPONSIVE
+    ═══════════════════════════════════════ */
+    @media (max-width: 1000px) {
+      .hero-inner { grid-template-columns: 1fr; text-align: center; }
+      .hero-sub   { margin: 0 auto 38px; }
+      .hero-actions { justify-content: center; }
+      .hero-platforms { justify-content: center; }
+      .vault-mockup { max-width: 500px; margin: 0 auto; }
+      .feat-grid  { grid-template-columns: repeat(2, 1fr); }
+      .feat-card.span2 { grid-column: span 1; }
+      .priv-split { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 720px) {
+      .sec { padding: 72px 0; }
+      #hero { padding: 150px 0 72px; }
+      .steps { grid-template-columns: 1fr; gap: 40px; }
+      .steps::before { display: none; }
+      .sec-grid { grid-template-columns: 1fr; }
+      .dl-grid  { grid-template-columns: repeat(2, 1fr); }
+      .nav-links { display: none; }
+      .nav-version { display: none; }
+    }
+    @media (max-width: 480px) {
+      .feat-grid { grid-template-columns: 1fr; }
+      .dl-grid   { grid-template-columns: 1fr; }
+      .foot-row  { flex-direction: column; align-items: flex-start; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- ══════════════════════════ NAV ══════════════════════════ -->
+<nav id="nav">
+  <div class="wrap">
+    <div class="nav-row">
+      <a href="#" class="nav-logo" aria-label="ZecVault home">
+        <div class="nav-logo-mark">
+          <svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 1024 1024" aria-hidden="true">
+            <rect width="1024" height="1024" rx="220" fill="#111827"/>
+            <g fill="none" stroke="#fb7185" stroke-width="56" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M200 640c0-200 140-352 312-352s312 152 312 352v120H200z"/>
+              <circle cx="404" cy="548" r="86"/>
+              <circle cx="620" cy="548" r="86"/>
+              <path d="M512 620l-72 92h144z" fill="#fb7185" stroke="none"/>
+              <path d="M352 286l-82-82M672 286l82-82"/>
+            </g>
+          </svg>
+        </div>
+        ZecVault
+      </a>
+
+      <ul class="nav-links" role="list">
+        <li><a href="#features">Features</a></li>
+        <li><a href="#how">How it works</a></li>
+        <li><a href="#security">Security</a></li>
+        <li><a href="#download">Download</a></li>
+      </ul>
+
+      <div class="nav-right">
+        <span class="nav-version">v0.1.4</span>
+        <a href="https://github.com/gorusys/zecvault" target="_blank" rel="noopener" class="btn btn-ghost btn-sm">GitHub</a>
+        <a href="#download" class="btn btn-primary btn-sm">
+          <svg width="13" height="13" viewBox="0 0 13 13" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M6.5 1v7M3.5 5.5l3 3 3-3M1.5 10v.5a1 1 0 001 1h8a1 1 0 001-1V10"/>
+          </svg>
+          Download
+        </a>
+      </div>
+    </div>
+  </div>
+</nav>
+
+
+<!-- ══════════════════════════ HERO ══════════════════════════ -->
+<section id="hero" aria-label="Hero">
+  <div class="hero-glow" aria-hidden="true"></div>
+  <div class="hero-grid-bg" aria-hidden="true"></div>
+  <div class="wrap">
+    <div class="hero-inner">
+
+      <!-- Text -->
+      <div class="hero-text">
+        <div class="hero-badge">
+          <span class="badge">
+            <span class="badge-dot" aria-hidden="true"></span>
+            Non-custodial · Shielded by default
+          </span>
+        </div>
+
+        <h1 class="h1 hero-title">
+          Save with<br>purpose.<br>
+          <span class="gradient-text">Spend with<br>privacy.</span>
+        </h1>
+
+        <p class="lead hero-sub">
+          ZecVault wraps a full Zcash wallet around named savings goals called <strong>vaults</strong>. Set a target, stay accountable with a 24-hour lock, and keep every transaction shielded — your seed never leaves your device.
+        </p>
+
+        <div class="hero-actions">
+          <a href="#download" class="btn btn-primary">
+            <svg width="15" height="15" viewBox="0 0 15 15" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M7.5 1v8M4 6l3.5 3.5L11 6M1.5 11.5v1a1 1 0 001 1h11a1 1 0 001-1v-1"/>
+            </svg>
+            Download for Desktop
+          </a>
+          <a href="#" class="btn btn-ghost">
+            <svg width="15" height="15" viewBox="0 0 15 15" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="7.5" cy="7.5" r="6"/>
+              <path d="M7.5 1.5a9 9 0 010 12M7.5 1.5a9 9 0 000 12M1.5 7.5h12"/>
+            </svg>
+            Try in Browser
+          </a>
+        </div>
+
+        <div class="hero-platforms" aria-label="Available platforms">
+          <span class="plat-pill">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2z"/></svg>
+            Linux
+          </span>
+          <span class="plat-pill">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M18.71 19.5c-.83 1.24-1.71 2.45-3.05 2.47-1.34.03-1.77-.79-3.29-.79-1.53 0-2 .77-3.27.82-1.31.05-2.3-1.32-3.14-2.53C4.25 17 2.94 12.45 4.7 9.39c.87-1.52 2.43-2.48 4.12-2.51 1.28-.02 2.5.87 3.29.87.78 0 2.26-1.07 3.8-.91.65.03 2.47.26 3.64 1.98-.09.06-2.17 1.28-2.15 3.81.03 3.02 2.65 4.03 2.68 4.04-.03.07-.42 1.44-1.38 2.83M13 3.5c.73-.83 1.94-1.46 2.94-1.5.13 1.17-.34 2.35-1.04 3.19-.69.85-1.83 1.51-2.95 1.42-.15-1.15.41-2.35 1.05-3.11z"/></svg>
+            macOS
+          </span>
+          <span class="plat-pill">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M3 5.5h8v8H3zm10 0h8v8h-8zM3 15.5h8v5H3zm10 0h8v5h-8z"/></svg>
+            Windows
+          </span>
+          <span class="plat-pill">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 2a14 14 0 010 20M12 2a14 14 0 000 20M2 12h20"/></svg>
+            Web &amp; PWA
+          </span>
+        </div>
+      </div>
+
+      <!-- Vault UI Mockup -->
+      <div class="vault-mockup" aria-hidden="true">
+        <div class="vault-card">
+          <div class="vc-head">
+            <div class="vc-info">
+              <div class="vc-emoji">✈️</div>
+              <div>
+                <div class="vc-name">Bali Trip 2026</div>
+                <div class="vc-cat">Experiences · Active</div>
+              </div>
+            </div>
+            <div class="vc-badge-active">
+              <svg width="7" height="7" viewBox="0 0 7 7" fill="currentColor" aria-hidden="true"><circle cx="3.5" cy="3.5" r="3.5"/></svg>
+              On track
+            </div>
+          </div>
+
+          <div class="vc-amounts">
+            <span>Progress</span>
+            <span>0.73 ZEC remaining</span>
+          </div>
+          <div class="vc-zec">2.27 <span>/ 3.00 ZEC</span></div>
+          <div class="vc-bar">
+            <div class="vc-bar-fill" id="bar1" style="width:75.6%"></div>
+          </div>
+
+          <div class="vc-foot">
+            <div class="vc-streak">
+              <svg width="13" height="13" viewBox="0 0 13 13" fill="currentColor" aria-hidden="true">
+                <path d="M6.5 1l1.4 3.2L11 4.8l-2.3 2.3.5 3.3-2.7-1.5-2.7 1.5.5-3.3L2 4.8l3.1-.6L6.5 1z"/>
+              </svg>
+              12-day streak
+            </div>
+            <div class="vc-deadline">Deadline Dec 15, 2026</div>
+          </div>
+
+          <div class="vc-memo">
+            <span class="dim">memo · encrypted in shielded note</span><br>
+            <span class="hl">ZV1</span>:<span class="hl">v3_b2c9a1f4</span>:Bali Trip 2026
+          </div>
+        </div>
+
+        <div class="vault-secondary">
+          <div class="vs-icon">🏠</div>
+          <div class="vs-info">
+            <div class="vs-name">Home Upgrade Fund</div>
+            <div class="vs-prog"><div class="vs-prog-fill" id="bar2" style="width:38%"></div></div>
+            <div class="vs-pct">1.14 / 3.00 ZEC · 38%</div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+
+<!-- ══════════════════════════ TRUST STRIP ══════════════════════════ -->
+<div class="trust-strip" role="complementary" aria-label="Trust indicators">
+  <div class="wrap">
+    <div class="trust-row">
+      <div class="trust-item">
+        <svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><path d="M7 1L2 3.5v3.8c0 3 2.2 5.8 5 6.2 2.8-.4 5-3.2 5-6.2V3.5L7 1z"/></svg>
+        AES-256-GCM at rest
+      </div>
+      <div class="trust-item">
+        <svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><path d="M7 1L2 3.5v3.8c0 3 2.2 5.8 5 6.2 2.8-.4 5-3.2 5-6.2V3.5L7 1z"/></svg>
+        Argon2id key derivation
+      </div>
+      <div class="trust-item">
+        <svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><path d="M7 1L2 3.5v3.8c0 3 2.2 5.8 5 6.2 2.8-.4 5-3.2 5-6.2V3.5L7 1z"/></svg>
+        No accounts · No servers
+      </div>
+      <div class="trust-item">
+        <svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><path d="M7 1L2 3.5v3.8c0 3 2.2 5.8 5 6.2 2.8-.4 5-3.2 5-6.2V3.5L7 1z"/></svg>
+        Orchard + Sapling shielded
+      </div>
+      <div class="trust-item">
+        <svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><path d="M7 1L2 3.5v3.8c0 3 2.2 5.8 5 6.2 2.8-.4 5-3.2 5-6.2V3.5L7 1z"/></svg>
+        ECC Rust SDK (librustzcash)
+      </div>
+    </div>
+  </div>
+</div>
+
+
+<!-- ══════════════════════════ FEATURES ══════════════════════════ -->
+<section id="features" class="sec" aria-labelledby="feat-heading">
+  <div class="wrap">
+    <div class="sec-hd">
+      <span class="label">Features</span>
+      <h2 class="h2" id="feat-heading">Everything you need to save in private</h2>
+      <p class="lead">A full Zcash wallet — send, receive, sync — with a savings layer built on top. Not a gimmick, not a custodian.</p>
+    </div>
+
+    <div class="feat-grid">
+
+      <!-- Featured: Vaults -->
+      <div class="feat-card hero-feat span2 reveal">
+        <div class="feat-icon fi-zec">
+          <svg width="22" height="22" viewBox="0 0 22 22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <rect x="3" y="8" width="16" height="11" rx="2"/>
+            <path d="M8 8V5.5A2.5 2.5 0 0110.5 3h1A2.5 2.5 0 0114 5.5V8"/>
+            <circle cx="11" cy="13.5" r="1.5"/>
+          </svg>
+        </div>
+        <div class="feat-title">Named Savings Vaults</div>
+        <div class="feat-desc">Create goals with custom names, ZEC targets, and deadlines. Each vault gets its own dedicated Zcash address, encrypted <span class="mono" style="font-size:11.5px;background:var(--surface-3);padding:2px 6px;border-radius:4px;color:var(--purple-lite)">ZV1</span> memo, contribution streak, and progress bar. Virtual balance accounting hides vault funds from your spendable balance so you don't accidentally spend them.</div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:14px;">
+          <span class="feat-tag">ZV1 protocol</span>
+          <span class="feat-tag">on-chain memos</span>
+          <span class="feat-tag">streak tracking</span>
+        </div>
+      </div>
+
+      <!-- 24h lock -->
+      <div class="feat-card reveal">
+        <div class="feat-icon fi-zec">
+          <svg width="22" height="22" viewBox="0 0 22 22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="11" cy="11" r="8"/>
+            <path d="M11 7v4l2.5 2.5"/>
+          </svg>
+        </div>
+        <div class="feat-title">24-Hour Accountability Lock</div>
+        <div class="feat-desc">Breaking a vault early starts a 24-hour countdown. Enough friction to prevent impulse decisions — not enough to trap you in an emergency. Cancel at any time before it runs out.</div>
+      </div>
+
+      <!-- Shielded -->
+      <div class="feat-card reveal">
+        <div class="feat-icon fi-purple">
+          <svg width="22" height="22" viewBox="0 0 22 22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M11 2L4 5.5v5c0 4.4 3.2 8.5 7 9 3.8-.5 7-4.6 7-9v-5L11 2z"/>
+          </svg>
+        </div>
+        <div class="feat-title">Shielded by Default</div>
+        <div class="feat-desc">Receive addresses use Unified Addresses combining Orchard and Sapling. Amounts and participants are hidden from chain observers. Transparent addresses are available when you need them.</div>
+        <span class="feat-tag">ZIP-316</span>
+      </div>
+
+      <!-- Round-up -->
+      <div class="feat-card reveal">
+        <div class="feat-icon fi-zec">
+          <svg width="22" height="22" viewBox="0 0 22 22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M11 3v16M7 7l4-4 4 4M15 15l-4 4-4-4"/>
+          </svg>
+        </div>
+        <div class="feat-title">Round-Up Savings</div>
+        <div class="feat-desc">Every time you send ZEC, the app rounds up to the nearest threshold (0.01, 0.1, or 1 ZEC) and deposits the difference into a vault of your choice — no extra transactions.</div>
+      </div>
+
+      <!-- Fee preview -->
+      <div class="feat-card reveal">
+        <div class="feat-icon fi-green">
+          <svg width="22" height="22" viewBox="0 0 22 22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M5 11l5 5L17 7"/>
+          </svg>
+        </div>
+        <div class="feat-title">Fee Preview Before You Send</div>
+        <div class="feat-desc">The wallet builds a proposed transaction, fetches the exact ZIP-317 fee, and shows you the full debit before you confirm. No surprises. Reject and re-enter at any time.</div>
+        <span class="feat-tag">ZIP-317 fees</span>
+      </div>
+
+      <!-- Multi-platform -->
+      <div class="feat-card reveal">
+        <div class="feat-icon fi-purple">
+          <svg width="22" height="22" viewBox="0 0 22 22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <rect x="2" y="4" width="20" height="13" rx="2"/>
+            <path d="M9 21h4M11 17v4"/>
+          </svg>
+        </div>
+        <div class="feat-title">Truly Cross-Platform</div>
+        <div class="feat-desc">One codebase. Native installers for Linux, macOS, and Windows powered by Tauri. Same React UI runs as a PWA or in-browser with mock data for testing — no native build required.</div>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+
+<!-- ══════════════════════════ HOW IT WORKS ══════════════════════════ -->
+<section id="how" class="sec" aria-labelledby="how-heading">
+  <div class="wrap">
+    <div class="sec-hd">
+      <span class="label">How it works</span>
+      <h2 class="h2" id="how-heading">Three steps from idea to goal</h2>
+      <p class="lead">Vaults sit on top of real Zcash transactions — not IOUs, not smart contracts. Your ZEC, in your wallet, tracked by the app.</p>
+    </div>
+
+    <div class="steps">
+      <div class="step reveal">
+        <div class="step-num" aria-hidden="true">1</div>
+        <div class="step-title">Create a vault</div>
+        <div class="step-body">Name it, set a ZEC target, pick a deadline. Choose from categories like Experiences, Safety Buffer, Home Upgrade, or define your own.</div>
+        <span class="step-pill warn" aria-label="Takes under 30 seconds">
+          <svg width="11" height="11" viewBox="0 0 11 11" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><circle cx="5.5" cy="5.5" r="4.5"/><path d="M5.5 3.5v2l1.3 1.3"/></svg>
+          Under 30 seconds
+        </span>
+      </div>
+
+      <div class="step reveal">
+        <div class="step-num" aria-hidden="true">2</div>
+        <div class="step-title">Deposit consistently</div>
+        <div class="step-body">Send ZEC to your vault's address. Each deposit carries an encrypted <span class="mono" style="font-size:11px;background:var(--surface-3);padding:1px 5px;border-radius:3px;color:var(--purple-lite)">ZV1</span> memo only you can read — letting deposits survive device restores. The app tracks your streak.</div>
+        <span class="step-pill warn" aria-label="Streak resets if you miss a day">
+          <svg width="11" height="11" viewBox="0 0 11 11" fill="currentColor" aria-hidden="true"><path d="M5.5 1l1.2 2.7 2.8.5-2 2 .5 2.8-2.5-1.4L3 9l.5-2.8-2-2 2.8-.5L5.5 1z"/></svg>
+          Streak resets if you miss a day
+        </span>
+      </div>
+
+      <div class="step reveal">
+        <div class="step-num" aria-hidden="true">3</div>
+        <div class="step-title">Reach your goal</div>
+        <div class="step-body">When the balance hits the target the vault completes automatically. ZEC releases back to your spendable balance. Archive the vault and start the next one.</div>
+        <span class="step-pill ok" aria-label="Break early with a 24-hour cooldown">
+          <svg width="11" height="11" viewBox="0 0 11 11" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><path d="M2 5.5l2.5 2.5 4.5-4.5"/></svg>
+          Or break early — 24h cooldown
+        </span>
+      </div>
+    </div>
+  </div>
+</section>
+
+
+<!-- ══════════════════════════ PRIVACY ══════════════════════════ -->
+<section id="privacy" class="sec" aria-labelledby="privacy-heading">
+  <div class="wrap">
+    <div class="sec-hd">
+      <span class="label">Privacy</span>
+      <h2 class="h2" id="privacy-heading">Private where it matters most</h2>
+      <p class="lead">Zcash has two types of addresses with very different properties. ZecVault defaults to the private one.</p>
+    </div>
+
+    <div class="priv-split">
+      <div class="priv-col shield reveal">
+        <div class="priv-col-icon p">
+          <svg width="26" height="26" viewBox="0 0 26 26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M13 2L4 6v5.5c0 5.5 3.8 10.7 9 12 5.2-1.3 9-6.5 9-12V6L13 2z"/>
+          </svg>
+        </div>
+        <h3>Shielded <span style="color:var(--green);font-size:13px;font-weight:600;margin-left:6px;">← default</span></h3>
+        <p class="sub">Unified addresses (<code>u1...</code>) use the Orchard and Sapling protocols. Transaction amounts and participants are cryptographically hidden from on-chain observers — only you and anyone you share your viewing key with can see the details.</p>
+        <ul class="priv-list" role="list">
+          <li>
+            <svg width="15" height="15" viewBox="0 0 15 15" fill="none" stroke="var(--purple-lite)" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><path d="M3 7.5l3 3 6-6"/></svg>
+            Amounts hidden from chain observers
+          </li>
+          <li>
+            <svg width="15" height="15" viewBox="0 0 15 15" fill="none" stroke="var(--purple-lite)" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><path d="M3 7.5l3 3 6-6"/></svg>
+            Sender and receiver not linkable on-chain
+          </li>
+          <li>
+            <svg width="15" height="15" viewBox="0 0 15 15" fill="none" stroke="var(--purple-lite)" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><path d="M3 7.5l3 3 6-6"/></svg>
+            ZV1 vault memos encrypted inside the shielded note
+          </li>
+          <li>
+            <svg width="15" height="15" viewBox="0 0 15 15" fill="none" stroke="var(--purple-lite)" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><path d="M3 7.5l3 3 6-6"/></svg>
+            Sapling → Orchard migration available in-app
+          </li>
+        </ul>
+      </div>
+
+      <div class="priv-col reveal">
+        <div class="priv-col-icon g">
+          <svg width="26" height="26" viewBox="0 0 26 26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="13" cy="13" r="11"/>
+            <path d="M2 13h22M13 2a18 18 0 010 22M13 2a18 18 0 000 22"/>
+          </svg>
+        </div>
+        <h3>Transparent</h3>
+        <p class="sub">Transparent addresses (<code>t1...</code>) are fully public — like Bitcoin. Useful for exchange withdrawals, but ZecVault guides you toward shielded by default and shows an explicit warning before sending to a <code>t1</code> address.</p>
+        <ul class="priv-list" role="list">
+          <li>
+            <svg width="15" height="15" viewBox="0 0 15 15" fill="none" stroke="var(--red)" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><path d="M4 4l7 7M11 4l-7 7"/></svg>
+            Amounts and addresses visible on-chain
+          </li>
+          <li>
+            <svg width="15" height="15" viewBox="0 0 15 15" fill="none" stroke="var(--red)" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><path d="M4 4l7 7M11 4l-7 7"/></svg>
+            Sends flagged with a confirmation step
+          </li>
+          <li>
+            <svg width="15" height="15" viewBox="0 0 15 15" fill="none" stroke="var(--green)" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><path d="M3 7.5l3 3 6-6"/></svg>
+            Required for some exchanges — fully supported
+          </li>
+          <li>
+            <svg width="15" height="15" viewBox="0 0 15 15" fill="none" stroke="var(--green)" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><path d="M3 7.5l3 3 6-6"/></svg>
+            Shield to Orchard in one tap when ready
+          </li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+
+<!-- ══════════════════════════ SECURITY ══════════════════════════ -->
+<section id="security" class="sec" aria-labelledby="sec-heading">
+  <div class="wrap">
+    <div class="sec-hd">
+      <span class="label">Security</span>
+      <h2 class="h2" id="sec-heading">Your keys. Your rules.</h2>
+      <p class="lead">ZecVault is non-custodial — no account, no server, no cloud backup. The keys are yours, all the way down to the metal.</p>
+    </div>
+
+    <div class="sec-grid">
+
+      <div class="sec-card reveal">
+        <div class="sec-card-head">
+          <div class="sec-icon">
+            <svg width="19" height="19" viewBox="0 0 19 19" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <rect x="3" y="9" width="13" height="8" rx="2"/>
+              <path d="M6.5 9V6a3 3 0 016 0v3"/>
+              <circle cx="9.5" cy="13" r="1"/>
+            </svg>
+          </div>
+          <h3>Encrypted at rest</h3>
+        </div>
+        <p>Your 24-word BIP39 seed is encrypted with <code>AES-256-GCM</code> using a key derived from your password via <code>Argon2id</code> — a memory-hard KDF that resists GPU brute-force. The decrypted seed exists only in memory during signing, then is immediately cleared.</p>
+      </div>
+
+      <div class="sec-card reveal">
+        <div class="sec-card-head">
+          <div class="sec-icon">
+            <svg width="19" height="19" viewBox="0 0 19 19" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M9.5 1.5L2.5 5v4.5C2.5 13.8 5.6 17.6 9.5 18.5c3.9-.9 7-4.7 7-9V5L9.5 1.5z"/>
+            </svg>
+          </div>
+          <h3>OS keyring &amp; biometrics</h3>
+        </div>
+        <p>Optionally store your password in the OS secure credential store: Keychain on macOS, Credential Manager on Windows, Secret Service on Linux. Enables Touch ID, Windows Hello, and biometric unlock without weakening the underlying encryption.</p>
+      </div>
+
+      <div class="sec-card reveal">
+        <div class="sec-card-head">
+          <div class="sec-icon">
+            <svg width="19" height="19" viewBox="0 0 19 19" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="9.5" cy="9.5" r="8"/>
+              <line x1="1.5" y1="9.5" x2="17.5" y2="9.5"/>
+              <path d="M9.5 1.5a12 12 0 010 16M9.5 1.5a12 12 0 000 16"/>
+            </svg>
+          </div>
+          <h3>Lightwalletd over TLS</h3>
+        </div>
+        <p>Compact block sync happens over <code>gRPC/TLS</code> to a lightwalletd server — default <code>zec.rocks</code>. The server sees which blocks you download, not the contents of your shielded transactions. Point to your own server in Settings → Network for full metadata privacy.</p>
+      </div>
+
+      <div class="sec-card reveal">
+        <div class="sec-card-head">
+          <div class="sec-icon">
+            <svg width="19" height="19" viewBox="0 0 19 19" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <rect x="2" y="4" width="15" height="11" rx="2"/>
+              <path d="M6 4V2.5a1 1 0 012 0V4M11 4V2.5a1 1 0 012 0V4"/>
+              <line x1="2" y1="9" x2="17" y2="9"/>
+            </svg>
+          </div>
+          <h3>4-word address alias</h3>
+        </div>
+        <p>Every receive address has a deterministic 4-word alias — a human-readable fingerprint derived from the address bytes. If both sides show the same four words, the address is correct. Any mismatch means something went wrong with the paste or share.</p>
+      </div>
+
+    </div>
+
+    <!-- ZIP standards strip -->
+    <div class="zip-strip reveal" role="list" aria-label="Implemented Zcash Improvement Proposals">
+      <span class="zip-strip-label">Built on</span>
+      <div class="zip-chips">
+        <span class="zip-chip" role="listitem" title="Hierarchical Deterministic Wallets">BIP-39</span>
+        <span class="zip-chip" role="listitem" title="Unified Addresses">ZIP-316</span>
+        <span class="zip-chip" role="listitem" title="Shielded HD Wallets">ZIP-32</span>
+        <span class="zip-chip" role="listitem" title="Sapling Memo Field">ZIP-302</span>
+        <span class="zip-chip" role="listitem" title="Payment URIs">ZIP-321</span>
+        <span class="zip-chip" role="listitem" title="Proportional Fee Mechanism">ZIP-317</span>
+        <span class="zip-chip" role="listitem" title="ECC librustzcash">librustzcash</span>
+        <span class="zip-chip" role="listitem" title="Tauri native desktop framework">Tauri 2</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+
+<!-- ══════════════════════════ DOWNLOAD ══════════════════════════ -->
+<section id="download" class="sec" aria-labelledby="dl-heading">
+  <div class="wrap">
+    <div class="sec-hd">
+      <span class="label">Download</span>
+      <h2 class="h2" id="dl-heading">Get ZecVault <span style="color:var(--text-3);font-size:clamp(18px,2.5vw,28px);font-weight:500;">v0.1.4</span></h2>
+      <p class="lead">Native installers for every desktop. Same wallet, same UI — choose your platform.</p>
+    </div>
+
+    <div class="dl-grid">
+
+      <!-- Linux -->
+      <div class="dl-card dl-primary reveal">
+        <div class="dl-card-icon">
+          <svg width="52" height="52" viewBox="0 0 52 52" fill="none" aria-label="Linux" role="img">
+            <ellipse cx="26" cy="31" rx="15" ry="17" fill="var(--surface-2)"/>
+            <ellipse cx="26" cy="18" rx="10" ry="12" fill="var(--surface-3)"/>
+            <ellipse cx="26" cy="33" rx="8" ry="9" fill="var(--surface)"/>
+            <circle cx="22.5" cy="15" r="1.8" fill="var(--text)" opacity=".8"/>
+            <circle cx="29.5" cy="15" r="1.8" fill="var(--text)" opacity=".8"/>
+            <ellipse cx="26" cy="19.5" rx="3.5" ry="2" fill="var(--zec)" opacity=".9"/>
+          </svg>
+        </div>
+        <h3>Linux</h3>
+        <div class="dl-formats">.deb · .rpm · .AppImage</div>
+        <a href="https://github.com/gorusys/zecvault/releases" target="_blank" rel="noopener" class="btn btn-primary">
+          <svg width="13" height="13" viewBox="0 0 13 13" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M6.5 1v7M3.5 5.5l3 3 3-3M1.5 10v.5a1 1 0 001 1h8a1 1 0 001-1V10"/>
+          </svg>
+          Download
+        </a>
+      </div>
+
+      <!-- macOS -->
+      <div class="dl-card reveal">
+        <div class="dl-card-icon">
+          <svg width="52" height="52" viewBox="0 0 52 52" aria-label="macOS" role="img">
+            <path d="M37.4 28.5c-.1-5 4.1-7.4 4.3-7.6-2.3-3.4-5.9-3.9-7.2-3.9-3-.3-6 1.8-7.5 1.8-1.6 0-3.9-1.7-6.5-1.7-3.3.1-6.4 1.9-8.1 4.9-3.5 6-.9 14.9 2.5 19.8 1.6 2.4 3.6 5.1 6.1 5 2.4-.1 3.4-1.6 6.4-1.6 2.9 0 3.8 1.6 6.4 1.5 2.6-.1 4.4-2.5 6-4.9 1.9-2.7 2.7-5.4 2.7-5.6-.1-.1-5-2-5-7.7zM33 15c1.4-1.7 2.3-4 2.1-6.3-2 .1-4.4 1.3-5.8 3-1.2 1.4-2.3 3.7-2 5.9 2.2.2 4.3-1.1 5.7-2.6z" fill="var(--text)" opacity=".65"/>
+          </svg>
+        </div>
+        <h3>macOS</h3>
+        <div class="dl-formats">.dmg · Apple Silicon + Intel</div>
+        <a href="https://github.com/gorusys/zecvault/releases" target="_blank" rel="noopener" class="btn btn-ghost">
+          <svg width="13" height="13" viewBox="0 0 13 13" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M6.5 1v7M3.5 5.5l3 3 3-3M1.5 10v.5a1 1 0 001 1h8a1 1 0 001-1V10"/>
+          </svg>
+          Download
+        </a>
+      </div>
+
+      <!-- Windows -->
+      <div class="dl-card reveal">
+        <div class="dl-card-icon">
+          <svg width="52" height="52" viewBox="0 0 52 52" aria-label="Windows" role="img">
+            <rect x="11" y="11" width="14" height="14" rx="1.5" fill="var(--text)" opacity=".65"/>
+            <rect x="27" y="11" width="14" height="14" rx="1.5" fill="var(--text)" opacity=".65"/>
+            <rect x="11" y="27" width="14" height="14" rx="1.5" fill="var(--text)" opacity=".65"/>
+            <rect x="27" y="27" width="14" height="14" rx="1.5" fill="var(--text)" opacity=".65"/>
+          </svg>
+        </div>
+        <h3>Windows</h3>
+        <div class="dl-formats">.msi (WiX) · .exe (NSIS)</div>
+        <a href="https://github.com/gorusys/zecvault/releases" target="_blank" rel="noopener" class="btn btn-ghost">
+          <svg width="13" height="13" viewBox="0 0 13 13" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M6.5 1v7M3.5 5.5l3 3 3-3M1.5 10v.5a1 1 0 001 1h8a1 1 0 001-1V10"/>
+          </svg>
+          Download
+        </a>
+      </div>
+
+      <!-- Web / PWA -->
+      <div class="dl-card reveal">
+        <div class="dl-card-icon">
+          <svg width="52" height="52" viewBox="0 0 52 52" fill="none" stroke="var(--text)" stroke-width="2" opacity=".65" aria-label="Web and PWA" role="img">
+            <circle cx="26" cy="26" r="21"/>
+            <line x1="5" y1="26" x2="47" y2="26"/>
+            <path d="M26 5a33 33 0 010 42M26 5a33 33 0 000 42"/>
+          </svg>
+        </div>
+        <h3>Web / PWA</h3>
+        <div class="dl-formats">Browser · Install to home screen</div>
+        <a href="#" class="btn btn-ghost">
+          <svg width="13" height="13" viewBox="0 0 13 13" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M10.5 7H12a2 2 0 010 4H9a2 2 0 01-2-2M2.5 6H1a2 2 0 010-4h3a2 2 0 012 2"/><line x1="4.5" y1="6.5" x2="8.5" y2="6.5"/>
+          </svg>
+          Open App
+        </a>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+
+<!-- ══════════════════════════ FINAL CTA ══════════════════════════ -->
+<section id="cta" class="sec" aria-labelledby="cta-heading">
+  <div class="cta-glow" aria-hidden="true"></div>
+  <div class="wrap">
+    <div class="cta-inner reveal">
+      <h2 class="h2 cta-title" id="cta-heading">
+        Your goals.<br>
+        <span class="gradient-text">Your keys. Your ZEC.</span>
+      </h2>
+      <p class="lead cta-body">
+        No accounts. No custodians. No excuses. Start saving with the privacy Zcash was built to deliver.
+      </p>
+      <div class="cta-btns">
+        <a href="#download" class="btn btn-primary" style="padding:14px 30px;font-size:15.5px;">
+          <svg width="15" height="15" viewBox="0 0 15 15" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M7.5 1v8M4 6l3.5 3.5L11 6M1.5 11.5v1a1 1 0 001 1h11a1 1 0 001-1v-1"/>
+          </svg>
+          Download ZecVault
+        </a>
+        <a href="https://github.com/gorusys/zecvault" target="_blank" rel="noopener" class="btn btn-ghost" style="padding:14px 24px;font-size:15.5px;">
+          View on GitHub
+        </a>
+      </div>
+    </div>
+  </div>
+</section>
+
+
+<!-- ══════════════════════════ FOOTER ══════════════════════════ -->
+<footer>
+  <div class="wrap">
+    <div class="foot-row">
+      <div class="foot-logo">
+        <div class="nav-logo-mark">
+          <svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 1024 1024" aria-hidden="true">
+            <rect width="1024" height="1024" rx="220" fill="#111827"/>
+            <g fill="none" stroke="#fb7185" stroke-width="56" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M200 640c0-200 140-352 312-352s312 152 312 352v120H200z"/>
+              <circle cx="404" cy="548" r="86"/>
+              <circle cx="620" cy="548" r="86"/>
+              <path d="M512 620l-72 92h144z" fill="#fb7185" stroke="none"/>
+              <path d="M352 286l-82-82M672 286l82-82"/>
+            </g>
+          </svg>
+        </div>
+        ZecVault
+      </div>
+
+      <nav class="foot-links" aria-label="Footer navigation">
+        <a href="#features">Features</a>
+        <a href="#security">Security</a>
+        <a href="#download">Download</a>
+        <a href="https://github.com/gorusys/zecvault" target="_blank" rel="noopener">GitHub</a>
+        <a href="#">Docs</a>
+        <a href="#">ZV1 Protocol</a>
+        <a href="#">Privacy Policy</a>
+      </nav>
+
+      <div class="foot-meta">
+        © 2026 ZecVault &nbsp;·&nbsp; Non-custodial &nbsp;·&nbsp; Privacy-first
+      </div>
+    </div>
+  </div>
+</footer>
+
+
+<script>
+  /* ── nav scroll ── */
+  const nav = document.getElementById('nav');
+  const onScroll = () => nav.classList.toggle('solid', window.scrollY > 24);
+  window.addEventListener('scroll', onScroll, { passive: true });
+
+  /* ── reveal on scroll ── */
+  const observer = new IntersectionObserver(entries => {
+    entries.forEach(e => { if (e.isIntersecting) e.target.classList.add('in'); });
+  }, { threshold: 0.12, rootMargin: '0px 0px -32px 0px' });
+  document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
+
+  /* ── progress bars (triggered once visible) ── */
+  const barObserver = new IntersectionObserver(entries => {
+    entries.forEach(e => {
+      if (e.isIntersecting) {
+        const target = e.target.dataset.pct;
+        if (target) e.target.style.width = target;
+        barObserver.unobserve(e.target);
+      }
+    });
+  }, { threshold: 0.5 });
+  document.querySelectorAll('[data-pct]').forEach(el => barObserver.observe(el));
+
+  /* ── smooth anchor scroll ── */
+  document.querySelectorAll('a[href^="#"]').forEach(a => {
+    a.addEventListener('click', e => {
+      const sel = a.getAttribute('href');
+      const target = sel && sel.length > 1 && document.querySelector(sel);
+      if (!target) return;
+      e.preventDefault();
+      window.scrollTo({ top: target.getBoundingClientRect().top + window.scrollY - 78, behavior: 'smooth' });
+    });
+  });
+</script>
+</body>
+</html>
